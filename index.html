@@ -110,18 +110,20 @@ footer{text-align:center;color:#718b78;font-size:11px;padding:25px}
   <p>📊 Statistik gol dan kebobolan</p>
   <p>🤝 Head to Head</p>
   <p>📈 Performa lima pertandingan</p>
-  <p class="muted">Menunggu koneksi API sepak bola.</p>
+  <div id="klasemen">Klik tab Statistik buat load klasemen</div>
  </div>
 </section>
 </main>
 <footer>ANALIS KING KYL © 2026<br>FOOTBALL DATA ANALYTICS</footer>
 
 <script>
+ const API_KEY = "0iLk3h5GedpCJXOfes9UuyMaGvmJQEukIXqYZ04S";
 function show(id,btn){
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
  document.getElementById(id).classList.remove('hidden');
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
  btn.classList.add('active');
+ if(id==='stats') ambilKlasemen('epl');
 }
 function analyze(){
  const h=document.getElementById('home').value.trim();
@@ -148,6 +150,22 @@ function analyze(){
  'Estimasi gol dihitung dari rata-rata gol tim dan rata-rata kebobolan lawan. Indikator relatif kandang: '+score.toFixed(1)+'%. Ini bukan probabilitas kemenangan.';
  document.getElementById('result').classList.remove('hidden');
 }
+ async function ambilKlasemen(liga){
+  const box=document.getElementById('klasemen');
+  box.innerHTML='Loading...';
+  try{
+    const res=await fetch(
+      'https://api.api-ninjas.com/v1/soccerstandings?league='+liga,
+      {headers:{'X-Api-Key':API_KEY}}
+    );
+    const data=await res.json();
+    box.innerHTML=data.map(t=>
+      `<p>${t.league_rank}. ${t.team.name} - ${t.points} poin (${t.wins}M ${t.draws}S ${t.losses}K, gol ${t.goals_for}-${t.goals_against})</p>`
+    ).join('');
+  }catch(e){
+    box.innerHTML='Gagal ambil data: '+e.message;
+  }
+  }
 </script>
 </body>
 </html>
